@@ -20,8 +20,10 @@ haicc . warm-boot/types haiccing/base-package-rns/lookup-entry
 
 ## Returns
 
-- None given: `[{ uri }]`, sorted.
-- One named: `[{ uri, schema }]`, the file's JSON as it is.
+- None given: `<n> types mounted at <folder>.`, then a line each, its
+  URI, sorted.
+- One named: `<URI>: <what it is>` (its schema's `doc`), then its schema
+  as it is stored; attached: the file, where it is.
 
 ## Errors
 

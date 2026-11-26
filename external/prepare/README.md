@@ -9,11 +9,11 @@ work folder.
 
 ## Returns
 
-`{ prepared: true, packages, types: { folder, files, added, changed }, mrepos: { folder, found } }`:
-how many packages are placed in the store; the types folder, how many
-type files those packages carry, how many were new and how many were
-written again, their bytes changed; the mrepos' folder and how many it
-holds.
+What it did, said, a fact a line: `Prepared: the install's folder-based
+data is in place.`; `The schema registry's skeleton is mounted at
+<folder>: <n> type files of <m> packages in the store, <a> added, <c>
+changed.` (how many those packages carry, how many were new, how many
+written again, their bytes changed); `<n> mrepos in <folder>.`
 
 ## Errors
 
