@@ -32,7 +32,11 @@ runtime's file, path and bundle libraries only.
 ## Also exported
 
 - `storeOf(work)`, `typesOf(work)`, `mreposOf(work)`: the install's
-  folders, `<work>/packages`, `<work>/avro`, `<work>/mrepos`.
+  folders, `<work>/packages`, `<work>/mrepos/local/avro-registry/avro`
+  (the schema registry's own position, its `avro` layer's folder: its
+  skeleton, taken over by the registry component deployed there),
+  `<work>/mrepos`.
+- `REGISTRY`, `LAYER`: `local/avro-registry`, `avro`.
 - `placed(store)`: the packages in a store, `[<org>/<package>...]`.
 - `listed(folder)`: the type files in the types folder, by URI.
 - `registered(base)`: every mrepo's folder under `base`, by its path

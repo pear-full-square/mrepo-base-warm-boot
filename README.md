@@ -32,7 +32,15 @@ haicc . warm-boot/mrepos
   them is copied in (`internal/folders`).
 - **Schema-less, disjoint from the schema-aware code**: no fingerprint,
   no validation, no AVRO name; those are the registry's, once it is up.
-- **The folders are the contract**: `<work>/avro/<org>/<package>/<name>.avsc`,
+- **The registry's skeleton, mounted where the registry is** (the
+  human, 2026-11-26: "you will need to mount the skeleton schema
+  registry in the same location as the proper one"): the type files in
+  the registry mrepo's own position, its `avro` layer's folder,
+  `<work>/mrepos/local/avro-registry/avro/`. The schema registry
+  component, deployed there, takes that position over and builds its
+  proper contents at its commissioning; what reads a type goes on
+  reading the same place.
+- **The folders are the contract**: `<work>/mrepos/local/avro-registry/avro/<org>/<package>/<name>.avsc`,
   a type file at its URI; `<work>/mrepos/<unique URI>/`. What reads them
   later needs nothing else of this module.
 - **Types are a package's**: its own `types/<name>.avsc`; a module

@@ -7,7 +7,12 @@ import Bundle from 'bare-bundle'
 
 // The install's folders, in its work folder.
 export const storeOf = work => join(work, 'packages')
-export const typesOf = work => join(work, 'avro')
+// The types folder: the skeleton of the schema registry, mounted where the
+// registry itself is: its mrepo's position (its unique URI), its avro
+// layer's folder. The registry component, deployed there, takes it over.
+export const REGISTRY = 'local/avro-registry'
+export const LAYER = 'avro'
+export const typesOf = work => join(work, 'mrepos', ...REGISTRY.split('/'), LAYER)
 export const mreposOf = work => join(work, 'mrepos')
 
 // The packages in a store: each bundle, <org>/<package>. -> [name...]

@@ -4,4 +4,4 @@
 export { prepare } from './external/prepare/index.js'
 export { types } from './external/types/index.js'
 export { mrepos } from './external/mrepos/index.js'
-export { storeOf, typesOf, mreposOf, placed, carried, extract, listed, registered } from './internal/folders/index.js'
+export { storeOf, typesOf, mreposOf, placed, carried, extract, listed, registered, REGISTRY, LAYER } from './internal/folders/index.js'

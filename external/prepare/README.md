@@ -1,6 +1,6 @@
 # prepare
 
-Puts the install's folder-based data in place: the type files every placed package carries, into the types folder.
+Puts the type files every placed package carries into the schema registry's skeleton.
 
 ## Signature
 
@@ -21,6 +21,9 @@ holds.
 
 ## Design
 
+- **Where the registry is**: the types folder is the schema registry's
+  own position, its `avro` layer's folder: its skeleton, before the
+  registry component is deployed there.
 - **Every package in the store**, not this mrepo's alone: the folder is
   the install's.
 - **Bytes copied, nothing read as a schema**: a file that is not valid

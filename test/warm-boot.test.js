@@ -31,7 +31,7 @@ test('the folders: a package\'s type files carried, its own types/ only, each by
     pkg(work, 'haiccing/plain', { '/README.md': '# none' })
     pkg(work, 'splectral/other', { '/types/not-avro.avsc': 'not json at all' })
     const store = storeOf(work)
-    t.alike([store, typesOf(work), mreposOf(work)], [join(work, 'packages'), join(work, 'avro'), join(work, 'mrepos')], 'the install\'s folders: packages/, avro/, mrepos/')
+    t.alike([store, typesOf(work), mreposOf(work)], [join(work, 'packages'), join(work, 'mrepos', 'local', 'avro-registry', 'avro'), join(work, 'mrepos')], 'the install\'s folders: packages/, the registry\'s own position and its avro layer, mrepos/')
     t.alike(placed(store), ['haiccing/base', 'haiccing/plain', 'splectral/other'], 'the packages placed: each bundle, by organisation')
     t.alike(carried({ store, pkg: 'haiccing/base' }).map(c => [c.uri, c.file]), [['haiccing/base/answer', '/types/answer.avsc'], ['haiccing/base/thing', '/types/thing.avsc']], 'carried: its own types/, by the package; a README, schemas/, a module\'s files, a file elsewhere: not one')
     t.alike(carried({ store, pkg: 'haiccing/plain' }), [], 'a package with none')
@@ -44,6 +44,7 @@ test('the folders: a package\'s type files carried, its own types/ only, each by
     pkg(work, 'haiccing/base', { '/types/answer.avsc': { ...ANSWER, doc: 'its next version' }, '/types/thing.avsc': THING })
     t.alike(extract({ store, folder, packages: placed(store) }), { files: 3, added: 0, changed: 1 }, 'the package placed again with a type changed: its file written again')
     t.is(JSON.parse(readFileSync(join(folder, 'haiccing', 'base', 'answer.avsc'), 'utf8')).doc, 'its next version', 'the folder as the store is')
+    t.alike(registered(mreposOf(work)), [], 'the skeleton is no mrepo: its position holds no repository yet, none listed')
     t.alike([placed(join(work, 'none')), listed(join(work, 'none')), registered(join(work, 'none'))], [[], [], []], 'a folder not there: none')
   } finally { rmSync(work, { recursive: true, force: true }) }
 })
