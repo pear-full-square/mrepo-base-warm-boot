@@ -1,0 +1,14 @@
+{
+  "name": "mrepo-base-warm-boot",
+  "version": "0.1.0",
+  "description": "Module: the mrepo warm-boot protocol, an install's folder-based data and the access to it, schema-less: the types its placed packages carry, its mrepos; what the registries are started from.",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "test": "brittle-bare test/*.test.js"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "brittle": "4.5.0"
+  }
+}
