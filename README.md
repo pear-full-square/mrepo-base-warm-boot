@@ -32,9 +32,12 @@ haicc . warm-boot/mrepos
   them is copied in (`internal/folders`).
 - **Schema-less, disjoint from the schema-aware code**: no fingerprint,
   no validation, no AVRO name; those are the registry's, once it is up.
-- **The folders are the contract**: `<work>/avro/<org>/<unit>/<name>.avsc`,
+- **The folders are the contract**: `<work>/avro/<org>/<package>/<name>.avsc`,
   a type file at its URI; `<work>/mrepos/<unique URI>/`. What reads them
   later needs nothing else of this module.
+- **Types are a package's**: its own `types/<name>.avsc`; a module
+  carries code, no types (the human, 2026-11-26: "types are created
+  once at package level, not module").
 - **Idempotent**: `prepare` again adds nothing; `types` and `mrepos`
   write nothing.
 

@@ -7,8 +7,8 @@ export async function prepare (exec) {
   if (!work) throw new Error('no work folder: the install\'s folders are not here')
   const store = storeOf(work)
   const packages = placed(store)
-  const t = await exec.step('types', r => ({ packages: packages.length, files: r.files, added: r.added, differing: r.differing.length }), async () => extract({ store, folder: typesOf(work), packages }))
+  const t = await exec.step('types', r => ({ packages: packages.length, files: r.files, added: r.added, changed: r.changed }), async () => extract({ store, folder: typesOf(work), packages }))
   const found = await exec.step('mrepos', r => ({ mrepos: r.length }), async () => registered(mreposOf(work)))
-  exec.log(t.differing.length ? 'warn' : 'info', 'prepared', { packages: packages.length, files: t.files, added: t.added, differing: t.differing.length, mrepos: found.length })
-  return { prepared: true, packages: packages.length, types: { folder: typesOf(work), files: t.files, added: t.added, differing: t.differing }, mrepos: { folder: mreposOf(work), found: found.length } }
+  exec.log('info', 'prepared', { packages: packages.length, files: t.files, added: t.added, changed: t.changed, mrepos: found.length })
+  return { prepared: true, packages: packages.length, types: { folder: typesOf(work), files: t.files, added: t.added, changed: t.changed }, mrepos: { folder: mreposOf(work), found: found.length } }
 }

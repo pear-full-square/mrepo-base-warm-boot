@@ -24,28 +24,26 @@ const exec = work => ({ runtime: { work }, entries: [], log (level, event, data 
 const ANSWER = { type: 'record', name: 'answer', fields: [{ name: 'a', type: 'string' }] }
 const THING = { type: 'record', name: 'thing', fields: [{ name: 'n', type: 'long' }] }
 
-test('the folders: a package\'s type files carried, its own and its modules\', each by its URI; extracted as bytes, the same again', (t) => {
+test('the folders: a package\'s type files carried, its own types/ only, each by its URI; extracted as bytes, the same again, a changed one written again', (t) => {
   const work = mkdtempSync(join(tmpdir(), 'warm-folders-'))
   try {
-    pkg(work, 'haiccing/base', { '/types/answer.avsc': ANSWER, '/schemas/old.json': THING, '/modules/pear-full-square/some-module/schemas/thing.json': THING, '/types/README.md': '# not one', '/mrepo/types/x.avsc': '{}' })
+    pkg(work, 'haiccing/base', { '/types/answer.avsc': ANSWER, '/types/thing.avsc': THING, '/types/README.md': '# not one', '/schemas/old.json': THING, '/modules/pear-full-square/some-module/types/inner.avsc': THING, '/mrepo/types/x.avsc': '{}' })
     pkg(work, 'haiccing/plain', { '/README.md': '# none' })
-    pkg(work, 'splectral/other', { '/modules/pear-full-square/some-module/schemas/thing.json': { ...THING, doc: 'another version' }, '/types/not-avro.avsc': 'not json at all' })
+    pkg(work, 'splectral/other', { '/types/not-avro.avsc': 'not json at all' })
     const store = storeOf(work)
     t.alike([store, typesOf(work), mreposOf(work)], [join(work, 'packages'), join(work, 'avro'), join(work, 'mrepos')], 'the install\'s folders: packages/, avro/, mrepos/')
     t.alike(placed(store), ['haiccing/base', 'haiccing/plain', 'splectral/other'], 'the packages placed: each bundle, by organisation')
-    t.alike(carried({ store, pkg: 'haiccing/base' }).map(c => [c.uri, c.file]), [
-      ['pear-full-square/some-module/thing', '/modules/pear-full-square/some-module/schemas/thing.json'],
-      ['haiccing/base/old', '/schemas/old.json'],
-      ['haiccing/base/answer', '/types/answer.avsc']
-    ], 'carried: types/ and schemas/, its own by the package, a module\'s by the module; a README and a file elsewhere not one')
+    t.alike(carried({ store, pkg: 'haiccing/base' }).map(c => [c.uri, c.file]), [['haiccing/base/answer', '/types/answer.avsc'], ['haiccing/base/thing', '/types/thing.avsc']], 'carried: its own types/, by the package; a README, schemas/, a module\'s files, a file elsewhere: not one')
     t.alike(carried({ store, pkg: 'haiccing/plain' }), [], 'a package with none')
     const folder = typesOf(work)
-    const first = extract({ store, folder, packages: placed(store) })
-    t.alike(first, { files: 5, added: 4, differing: ['pear-full-square/some-module/thing'] }, 'extracted: a file a type; a module\'s type in two versions: the first kept, the other said')
-    t.alike(listed(folder), ['haiccing/base/answer', 'haiccing/base/old', 'pear-full-square/some-module/thing', 'splectral/other/not-avro'], 'listed, by URI')
+    t.alike(extract({ store, folder, packages: placed(store) }), { files: 3, added: 3, changed: 0 }, 'extracted: a file a type')
+    t.alike(listed(folder), ['haiccing/base/answer', 'haiccing/base/thing', 'splectral/other/not-avro'], 'listed, by URI')
     t.alike(JSON.parse(readFileSync(join(folder, 'haiccing', 'base', 'answer.avsc'), 'utf8')), ANSWER, 'a file at its URI, its bytes as carried')
     t.is(readFileSync(join(folder, 'splectral', 'other', 'not-avro.avsc'), 'utf8'), 'not json at all', 'bytes copied, nothing read: one that is no schema is there too')
-    t.is(extract({ store, folder, packages: placed(store) }).added, 0, 'again: nothing added')
+    t.alike(extract({ store, folder, packages: placed(store) }), { files: 3, added: 0, changed: 0 }, 'again: nothing written')
+    pkg(work, 'haiccing/base', { '/types/answer.avsc': { ...ANSWER, doc: 'its next version' }, '/types/thing.avsc': THING })
+    t.alike(extract({ store, folder, packages: placed(store) }), { files: 3, added: 0, changed: 1 }, 'the package placed again with a type changed: its file written again')
+    t.is(JSON.parse(readFileSync(join(folder, 'haiccing', 'base', 'answer.avsc'), 'utf8')).doc, 'its next version', 'the folder as the store is')
     t.alike([placed(join(work, 'none')), listed(join(work, 'none')), registered(join(work, 'none'))], [[], [], []], 'a folder not there: none')
   } finally { rmSync(work, { recursive: true, force: true }) }
 })
@@ -54,17 +52,13 @@ test('warm-boot/prepare: every placed package\'s type files into the types folde
   const work = mkdtempSync(join(tmpdir(), 'warm-prepare-'))
   try {
     pkg(work, 'haiccing/base', { '/types/answer.avsc': ANSWER })
-    pkg(work, 'splectral/other', { '/modules/pear-full-square/some-module/schemas/thing.json': THING })
+    pkg(work, 'splectral/other', { '/types/thing.avsc': THING })
     mrepo(work, 'boot')
     const e = exec(work)
-    t.alike(await prepare(e), { prepared: true, packages: 2, types: { folder: typesOf(work), files: 2, added: 2, differing: [] }, mrepos: { folder: mreposOf(work), found: 1 } }, 'the store\'s packages, their type files written, the mrepos there')
+    t.alike(await prepare(e), { prepared: true, packages: 2, types: { folder: typesOf(work), files: 2, added: 2, changed: 0 }, mrepos: { folder: mreposOf(work), found: 1 } }, 'the store\'s packages, their type files written, the mrepos there')
     t.ok(existsSync(join(typesOf(work), 'haiccing', 'base', 'answer.avsc')), 'the folder in place')
-    t.alike(e.entries.at(-1), { level: 'info', event: 'prepared', packages: 2, files: 2, added: 2, differing: 0, mrepos: 1 }, 'logged')
-    t.is((await prepare(exec(work))).types.added, 0, 'again: nothing added')
-    pkg(work, 'splectral/third', { '/modules/pear-full-square/some-module/schemas/thing.json': { ...THING, doc: 'other' } })
-    const w = exec(work)
-    t.alike((await prepare(w)).types.differing, ['pear-full-square/some-module/thing'], 'a type there with other bytes: left, said')
-    t.is(w.entries.at(-1).level, 'warn', 'and logged as a warning')
+    t.alike(e.entries.at(-1), { level: 'info', event: 'prepared', packages: 2, files: 2, added: 2, changed: 0, mrepos: 1 }, 'logged')
+    t.alike((await prepare(exec(work))).types, { folder: typesOf(work), files: 2, added: 0, changed: 0 }, 'again: nothing written')
     await t.exception(prepare(exec(undefined)), /no work folder/, 'no work folder: said')
   } finally { rmSync(work, { recursive: true, force: true }) }
 })
@@ -73,14 +67,14 @@ test('warm-boot/types: every type file in the types folder by its URI; one, its 
   const work = mkdtempSync(join(tmpdir(), 'warm-types-'))
   try {
     t.alike(await types(exec(work), { uri: ['.'] }), [], 'no folder yet: none')
-    pkg(work, 'haiccing/base', { '/types/answer.avsc': ANSWER, '/modules/pear-full-square/some-module/schemas/thing.json': THING })
+    pkg(work, 'haiccing/base', { '/types/answer.avsc': ANSWER, '/types/thing.avsc': THING })
     await prepare(exec(work))
     const e = exec(work)
-    t.alike(await types(e, { uri: ['main', '.'] }), [{ uri: 'haiccing/base/answer' }, { uri: 'pear-full-square/some-module/thing' }], 'every type, by URI')
+    t.alike(await types(e, { uri: ['main', '.'] }), [{ uri: 'haiccing/base/answer' }, { uri: 'haiccing/base/thing' }], 'every type, by URI')
     t.alike(e.entries.at(-1), { level: 'info', event: 'types', found: 2 }, 'logged')
     t.alike(await types(exec(work), {}), await types(exec(work), { uri: ['main'] }), 'none given, or the position: the same')
     t.alike(await types(exec(work), { uri: ['main', 'haiccing/base/answer'] }), [{ uri: 'haiccing/base/answer', schema: ANSWER }], 'one by its URI: its JSON as it is')
-    t.alike((await types(exec(work), { uri: ['pear-full-square', 'some-module', 'thing'] }))[0].schema, THING, 'its URI in segments: the same')
+    t.alike((await types(exec(work), { uri: ['haiccing', 'base', 'thing'] }))[0].schema, THING, 'its URI in segments: the same')
     await t.exception(types(exec(work), { uri: ['main', 'haiccing/base/none'] }), /unknown type: haiccing\/base\/none/, 'a URI not there: said')
     await t.exception(types(exec(work), { uri: ['main', '../packages/x'] }), /not a type's URI/, 'a path out of the folder: refused')
     await t.exception(types(exec(undefined), {}), /no work folder/, 'no work folder: said')

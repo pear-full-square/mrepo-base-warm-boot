@@ -22,40 +22,40 @@ export function placed (store) {
   return out
 }
 
-// The type files a package's bundle carries: its own (types/<name>.avsc,
-// schemas/<name>.json) and each of its modules' (modules/<org>/<module>/...),
-// each by the URI its place gives it, <org>/<unit>/<name>.
-// -> [{ uri, file, bytes }]
-const OWN = /^\/(types|schemas)\/([^/]+)\.(avsc|json)$/
-const MODULE = /^\/modules\/([^/]+)\/([^/]+)\/(types|schemas)\/([^/]+)\.(avsc|json)$/
+// The type files a package's bundle carries: its own, types/<name>.avsc,
+// each by its URI, <org>/<package>/<name>. Types are a package's: what its
+// modules hold is code, not looked at. -> [{ uri, file, bytes }]
+const TYPE = /^\/types\/([^/]+)\.avsc$/
 export function carried ({ store, pkg }) {
   const bundle = Bundle.from(readFileSync(join(store, `${pkg}.bundle`)))
   const out = []
   for (const file of Object.keys(bundle.files).sort()) {
-    const own = OWN.exec(file)
-    const mod = own ? null : MODULE.exec(file)
-    if (own) out.push({ uri: `${pkg}/${own[2]}`, file, bytes: bundle.read(file) })
-    else if (mod) out.push({ uri: `${mod[1]}/${mod[2]}/${mod[4]}`, file, bytes: bundle.read(file) })
+    const m = TYPE.exec(file)
+    if (m) out.push({ uri: `${pkg}/${m[1]}`, file, bytes: bundle.read(file) })
   }
   return out
 }
 
 // Every package's type files written into the types folder, a file each at
-// its URI (<folder>/<org>/<unit>/<name>.avsc), as bytes: one there with the
-// same bytes is left; with other bytes, left and counted.
-// -> { files, added, differing: [uri...] }
+// its URI (<folder>/<org>/<package>/<name>.avsc), as bytes; a type is one
+// package's, so a file there is that package's own, written again when its
+// bytes changed. -> { files, added, changed }
 export function extract ({ store, folder, packages }) {
   let files = 0
   let added = 0
-  const differing = []
+  let changed = 0
   for (const pkg of packages) {
     for (const t of carried({ store, pkg })) {
       files++
       const at = join(folder, ...t.uri.split('/')) + '.avsc'
-      if (!existsSync(at)) { mkdirSync(dirname(at), { recursive: true }); writeFileSync(at, t.bytes); added++ } else if (!readFileSync(at).equals(t.bytes) && !differing.includes(t.uri)) differing.push(t.uri)
+      const there = existsSync(at)
+      if (there && readFileSync(at).equals(t.bytes)) continue
+      mkdirSync(dirname(at), { recursive: true })
+      writeFileSync(at, t.bytes)
+      if (there) changed++; else added++
     }
   }
-  return { files, added, differing }
+  return { files, added, changed }
 }
 
 // The type files in the types folder, by URI. -> [uri...]

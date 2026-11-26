@@ -9,19 +9,25 @@ runtime's file, path and bundle libraries only.
 
 - `extract({ store, folder, packages })`: every package's type files
   written into the types folder, a file each at its URI
-  (`<folder>/<org>/<unit>/<name>.avsc`), as bytes.
+  (`<folder>/<org>/<package>/<name>.avsc`), as bytes.
 - `carried({ store, pkg })`: the type files a package's bundle carries:
-  its own (`types/<name>.avsc`, `schemas/<name>.json`), named
-  `<org>/<package>/<name>`, and each of its modules'
-  (`modules/<org>/<module>/types/` or `schemas/`), named
-  `<org>/<module>/<name>`.
+  its own, `types/<name>.avsc`, named `<org>/<package>/<name>`.
 
 ## Returns
 
-- `extract`: `{ files, added, differing }`: how many the packages carry,
-  how many were written, and the URIs of those already there with other
-  bytes (left as they are).
+- `extract`: `{ files, added, changed }`: how many the packages carry,
+  how many were new, how many were there with other bytes and written
+  again.
 - `carried`: `[{ uri, file, bytes }]`, in path order.
+
+## Design
+
+- **Types are a package's** (the human, 2026-11-26: "types are created
+  once at package level, not module. schema contracts operate at
+  package level and dock onto protocol actions and data structure but
+  not the underlying code."): a package's `types/` only; what its
+  modules hold is code, not looked at. So a type has one file, from one
+  package.
 
 ## Also exported
 

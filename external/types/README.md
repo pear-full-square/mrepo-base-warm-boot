@@ -15,7 +15,7 @@ haicc . warm-boot/types haiccing/base-package-rns/lookup-entry
 ## Arguments
 
 - `uri`: none, or `.`, every type; a type's URI
-  (`<org>/<unit>/<name>`), that one. The prefix `main` of a request from
+  (`<org>/<package>/<name>`), that one. The prefix `main` of a request from
   outside not part of it.
 
 ## Returns
