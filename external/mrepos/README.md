@@ -9,8 +9,8 @@ folder.
 
 ## Returns
 
-`[{ uri, folder }]`, by unique URI: each mrepo's folder under `mrepos/`
-and its unique URI, its folder's path (the boot mrepo's folder is
+`<n> mrepos in <folder>.`, then a line each, by unique URI: `<unique
+URI>, in <its folder under mrepos/>.` (the boot mrepo's folder is
 `mrepos/boot`, its unique URI `local/boot`).
 
 ## Errors

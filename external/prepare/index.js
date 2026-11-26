@@ -7,8 +7,13 @@ export async function prepare (exec) {
   if (!work) throw new Error('no work folder: the install\'s folders are not here')
   const store = storeOf(work)
   const packages = placed(store)
-  const t = await exec.step('types', r => ({ packages: packages.length, files: r.files, added: r.added, changed: r.changed }), async () => extract({ store, folder: typesOf(work), packages }))
-  const found = await exec.step('mrepos', r => ({ mrepos: r.length }), async () => registered(mreposOf(work)))
-  exec.log('info', 'prepared', { packages: packages.length, files: t.files, added: t.added, changed: t.changed, mrepos: found.length })
-  return { prepared: true, packages: packages.length, types: { folder: typesOf(work), files: t.files, added: t.added, changed: t.changed }, mrepos: { folder: mreposOf(work), found: found.length } }
+  const t = await exec.step('types', r => `The types of ${packages.length} packages in the store read: ${r.files} files, ${r.added} added, ${r.changed} changed.`, async () => extract({ store, folder: typesOf(work), packages }))
+  const found = await exec.step('mrepos', r => `The install's mrepos folder read: ${r.length} mrepos.`, async () => registered(mreposOf(work)))
+  // What is said: the outcome first, then a fact a line: where the
+  // registry's skeleton is mounted and what of it changed; the mrepos.
+  return [
+    'Prepared: the install\'s folder-based data is in place.',
+    `The schema registry's skeleton is mounted at ${typesOf(work)}: ${t.files} type files of ${packages.length} packages in the store, ${t.added} added, ${t.changed} changed.`,
+    `${found.length} ${found.length === 1 ? 'mrepo' : 'mrepos'} in ${mreposOf(work)}.`
+  ].join('\n')
 }

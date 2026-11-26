@@ -14,13 +14,14 @@ export async function types (exec, { uri = ['.'] } = {}) {
   const parts = uri.join('/').split('/').filter(p => p !== '.')
   const name = (parts[0] === 'main' ? parts.slice(1) : parts).join('/')
   if (name === '') {
-    const all = await exec.step('folder', r => ({ types: r.length }), async () => listed(folder))
-    exec.log('info', 'types', { found: all.length })
-    return all.map(u => ({ uri: u }))
+    const all = await exec.step('folder', r => `The types folder read, ${folder}: ${r.length} types.`, async () => listed(folder))
+    return [`${all.length} ${all.length === 1 ? 'type' : 'types'} mounted at ${folder}.`, ...all].join('\n')
   }
   if (name.split('/').includes('..')) throw new Error(`not a type's URI: ${name}`)
   const at = join(folder, ...name.split('/')) + '.avsc'
   if (!existsSync(at)) throw new Error(`unknown type: ${name} (not in the install's types folder: warm-boot/prepare puts it in place)`)
-  exec.log('info', 'types', { name, found: 1 })
-  return [{ uri: name, schema: JSON.parse(readFileSync(at, 'utf8')) }]
+  const text = readFileSync(at, 'utf8')
+  exec.log('verbose', 'types', `Read ${at}.`)
+  // its schema as it is stored, a document read: said, and where it is
+  return { message: `${name}: ${JSON.parse(text).doc ?? 'a type'}\n\n${text.trimEnd()}`, attachments: [{ name, type: 'string', at }] }
 }
