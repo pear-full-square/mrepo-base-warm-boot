@@ -1,7 +1,7 @@
 {
   "name": "mrepo-base-warm-boot",
   "version": "0.1.0",
-  "description": "Module: the mrepo warm-boot protocol, an install's folder-based data and the access to it, schema-less: the types its placed packages carry, its mrepos; what the registries are started from.",
+  "description": "Module: the mrepo warm-boot protocol, an install's folder-based data read, schema-less: its mrepos, by their folders.",
   "type": "module",
   "main": "index.js",
   "scripts": {
