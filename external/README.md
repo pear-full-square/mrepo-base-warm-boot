@@ -1,9 +1,7 @@
 # external/
 
-The warm-boot protocol's actions, a folder each.
+The warm-boot protocol's action.
 
 ## Links
 
-- [prepare](prepare/)
-- [types](types/)
 - [mrepos](mrepos/)

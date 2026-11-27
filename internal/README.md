@@ -1,6 +1,6 @@
 # internal/
 
-The install's folders, read and written as files: what the actions use.
+The install's folders, read as files: what the action uses.
 
 ## Links
 
