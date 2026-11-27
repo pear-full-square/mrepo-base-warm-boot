@@ -28,10 +28,6 @@ haicc . warm-boot/mrepos
   mrepo's folder the one holding `.git`.
 - **For the mrepo registry**: the folder first, an mrepo on top of it
   later (`base-docs-vision`, "Solutions").
-- **Its type files' part removed** (2026-11-27): it wrote every placed
-  package's type files into a skeleton of the schema registry; with no
-  skeleton (a runtime holds its essential types in its own mrepo's
-  `avro` layer, the registry loads from the store) nothing used it.
 - **Reads only**.
 
 ## Tests
