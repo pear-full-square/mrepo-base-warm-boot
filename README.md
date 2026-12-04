@@ -23,8 +23,9 @@ haicc . warm-boot/mrepos
 - **No dependencies** (the human, 2026-11-26: "only use and copy in what
   you need. No dependencies."): it imports the runtime's file and path
   libraries, nothing of the platform's modules.
-- **Folders, no registry**: enough, in the boot mrepo's runtime, to
-  start what follows (`base-docs-haicc`, `boot/`, Build time, 1).
+- **Folders, no registry**: a protocol of the boot mrepo's runtime,
+  reading the mrepo registry's folder form, which its component is
+  expected to start from (`base-docs-haicc`, `boot/`, Build time, 1).
 - **The folders are the contract**: `<work>/mrepos/<unique URI>/`, an
   mrepo's folder the one holding `.git`.
 - **For the mrepo registry**: the folder first, an mrepo on top of it
