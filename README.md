@@ -1,6 +1,6 @@
 # mrepo-base-warm-boot
 
-The mrepo warm-boot protocol: an install's folder-based data read, schema-less.
+The mrepo warm-boot protocol: an install's folder-based data read, needing no registry.
 
 What an install holds in plain folders, needing nothing running: its
 mrepos, a folder each under its work folder's `mrepos/`. The protocol
@@ -23,7 +23,9 @@ haicc . warm-boot/mrepos
 - **No dependencies** (the human, 2026-11-26: "only use and copy in what
   you need. No dependencies."): it imports the runtime's file and path
   libraries, nothing of the platform's modules.
-- **Schema-less, disjoint from the schema-aware code**.
+- **Folders, no registry**: a protocol of the boot mrepo's runtime,
+  reading the mrepo registry's folder form, which its component is
+  expected to start from (`base-docs-haicc`, `boot/`, Build time, 1).
 - **The folders are the contract**: `<work>/mrepos/<unique URI>/`, an
   mrepo's folder the one holding `.git`.
 - **For the mrepo registry**: the folder first, an mrepo on top of it

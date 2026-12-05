@@ -15,16 +15,16 @@ test('warm-boot/mrepos: the install\'s mrepos as its folder holds them, by uniqu
   const work = mkdtempSync(join(tmpdir(), 'warm-mrepos-'))
   try {
     t.is(await mrepos(exec(work)), `0 mrepos in ${mreposOf(work)}.`, 'no folder yet: none')
-    for (const f of ['boot', 'local/docs', 'swarm-1/node-1', 'haiccing/base-package-crud/howto/query/boot']) mrepo(work, f)
+    for (const f of ['boot', 'local/docs', 'swarm-1/peer-1', 'haiccing/base-package-crud/howto/query/boot']) mrepo(work, f)
     mkdirSync(join(mreposOf(work), 'local', 'empty'), { recursive: true })
-    t.alike(registered(mreposOf(work)), ['boot', 'haiccing/base-package-crud/howto/query/boot', 'local/docs', 'swarm-1/node-1'], 'the folders, by path: one with .git, at any depth; one without, none')
+    t.alike(registered(mreposOf(work)), ['boot', 'haiccing/base-package-crud/howto/query/boot', 'local/docs', 'swarm-1/peer-1'], 'the folders, by path: one with .git, at any depth; one without, none')
     const e = exec(work)
     t.alike((await mrepos(e)).split('\n'), [
       `4 mrepos in ${mreposOf(work)}.`,
       'haiccing/base-package-crud/howto/query/boot, in haiccing/base-package-crud/howto/query/boot.',
       'local/boot, in boot.',
       'local/docs, in local/docs.',
-      'swarm-1/node-1, in swarm-1/node-1.'
+      'swarm-1/peer-1, in swarm-1/peer-1.'
     ], 'a line each, by unique URI: its folder\'s path; the boot mrepo\'s local/boot, its folder mrepos/boot')
     await t.exception(mrepos(exec(undefined)), /no work folder/, 'no work folder: said')
   } finally { rmSync(work, { recursive: true, force: true }) }
